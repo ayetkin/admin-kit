@@ -13,6 +13,31 @@
 <body>
 <script src="{{asset "adminkit-theme.js"}}"></script>
 <div class="page">
+  {{if .Sidebar}}
+  <aside class="navbar navbar-vertical navbar-expand-lg sticky-top d-print-none">
+    <div class="container-fluid">
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#sidebar-menu"
+              aria-controls="sidebar-menu" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <a class="navbar-brand navbar-brand-autodark" href="{{.BrandHref}}">{{.Brand}}</a>
+
+      {{/* Below lg the sidebar is the top bar, so it carries the user menu. */}}
+      <div class="navbar-nav flex-row d-lg-none">{{template "adminkit-usernav" .}}</div>
+
+      <div class="collapse navbar-collapse" id="sidebar-menu">
+        <nav aria-label="Main"><ul class="navbar-nav pt-lg-3">{{template "adminkit-navitems" .}}</ul></nav>
+      </div>
+    </div>
+  </aside>
+
+  <header class="navbar navbar-expand-md d-none d-lg-flex d-print-none">
+    <div class="container-xl">
+      <div class="navbar-nav flex-row order-md-last ms-auto">{{template "adminkit-usernav" .}}</div>
+    </div>
+  </header>
+  {{else}}
   <header class="navbar navbar-expand-md sticky-top d-print-none">
     <div class="container-xl">
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar-menu"
@@ -24,7 +49,37 @@
         {{.Brand}}
       </a>
 
-      <div class="navbar-nav flex-row order-md-last">
+      <div class="navbar-nav flex-row order-md-last">{{template "adminkit-usernav" .}}</div>
+
+      {{if .Nav}}
+      <div class="collapse navbar-collapse" id="navbar-menu">
+        <nav aria-label="Main"><ul class="navbar-nav">{{template "adminkit-navitems" .}}</ul></nav>
+      </div>
+      {{end}}
+    </div>
+  </header>
+  {{end}}
+
+  <div class="page-wrapper">
+    <div class="page-body">
+      <div class="container-xl">
+        {{block "content" .}}{{end}}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="adminkit-toasts"></div>
+
+<script src="{{asset "tabler/tabler.min.js"}}"></script>
+<script src="{{asset "adminkit.js"}}"></script>
+{{block "scripts" .}}{{end}}
+</body>
+</html>{{end}}
+
+{{/* adminkit-usernav is the theme switch and user menu; the sidebar layout
+     draws it twice, in the folded top bar and in the wide header. */}}
+{{define "adminkit-usernav"}}
         <div class="d-none d-md-flex me-2 dropdown">
           <a href="#" class="nav-link px-0 ak-theme-btn" data-bs-toggle="dropdown" aria-label="Theme" title="Theme">
             <span class="ak-theme-light">{{icon "sun"}}</span><span class="ak-theme-dark">{{icon "moon"}}</span><span class="ak-theme-system">{{icon "device-desktop"}}</span>
@@ -55,38 +110,17 @@
           </div>
         </div>
         {{end}}
-      </div>
+{{end}}
 
-      {{if .Nav}}
-      <div class="collapse navbar-collapse" id="navbar-menu">
-        <ul class="navbar-nav">
+{{/* adminkit-navitems lists the nav entries of a PageData. The top bar hides
+     the icons at md, where its row is tight; the sidebar always shows them. */}}
+{{define "adminkit-navitems"}}
           {{range .Nav}}
           <li class="nav-item{{if eq .Prefix $.Active}} active{{end}}">
-            <a class="nav-link" href="{{.Href}}">
-              {{if .Icon}}<span class="nav-link-icon d-md-none d-lg-inline-block">{{icon .Icon}}</span>{{end}}
+            <a class="nav-link" href="{{.Href}}"{{if eq .Prefix $.Active}} aria-current="page"{{end}}>
+              {{if .Icon}}<span class="nav-link-icon{{if not $.Sidebar}} d-md-none d-lg-inline-block{{end}}">{{icon .Icon}}</span>{{end}}
               <span class="nav-link-title">{{.Label}}</span>
             </a>
           </li>
           {{end}}
-        </ul>
-      </div>
-      {{end}}
-    </div>
-  </header>
-
-  <div class="page-wrapper">
-    <div class="page-body">
-      <div class="container-xl">
-        {{block "content" .}}{{end}}
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="toast-container" id="adminkit-toasts"></div>
-
-<script src="{{asset "tabler/tabler.min.js"}}"></script>
-<script src="{{asset "adminkit.js"}}"></script>
-{{block "scripts" .}}{{end}}
-</body>
-</html>{{end}}
+{{end}}

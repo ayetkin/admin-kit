@@ -52,6 +52,8 @@ func main() {
 			{Label: "Components", Href: "/admin/components", Icon: "components"},
 			{Label: "Patterns", Href: "/admin/patterns", Icon: "layout-grid"},
 		},
+		// ADMIN_SIDEBAR=1 shows the nav as a left sidebar.
+		Sidebar:     os.Getenv("ADMIN_SIDEBAR") != "",
 		CurrentUser: func(r *http.Request) *adminkit.User { return a.CurrentUser(r) },
 	})
 	if err != nil {

@@ -10,6 +10,15 @@
   vertical-align: -0.125em;
 }
 
+/* Tabler's sidebar scrolls with overflow-y: scroll, which draws an empty
+   scrollbar track wherever scrollbars are not overlays (Windows, most Linux
+   desktops); auto shows one only when the nav is taller than the window. */
+@media (min-width: 992px) {
+  .navbar-vertical.navbar-expand-lg {
+    overflow-y: auto;
+  }
+}
+
 /* Toasts sit under the top right corner, clear of the sticky navbar rather than
    over the user menu. The z-index puts them above a modal (1055), since a toast
    often reports the outcome of what the modal just submitted. */

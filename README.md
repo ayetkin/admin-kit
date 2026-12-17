@@ -38,6 +38,13 @@ mux.Handle("GET /admin", kit.Page("dashboard.html", func(r *http.Request) any {
 That is the whole integration: no build step, no npm, no CDN. Assets ship inside
 the binary and are served gzipped.
 
+## Sidebar
+
+`Sidebar: true` draws `Nav` as a fixed left sidebar, Tabler's vertical navbar,
+with the theme switch and user menu in a slim top header. Below the `lg`
+breakpoint the sidebar folds into a top bar with a menu toggle. Without `Nav`
+the setting does nothing and the panel keeps its top bar.
+
 ## Try it
 
 ```bash

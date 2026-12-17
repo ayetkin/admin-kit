@@ -127,7 +127,9 @@ type PageData struct {
 	BrandHref string
 	Nav       []NavItem
 	// Active is the Prefix of the nav item matching the current URL, "" if none.
-	Active      string
+	Active string
+	// Sidebar is true when Config.Sidebar is set and there is a Nav to show.
+	Sidebar     bool
 	User        *User
 	SignOutHref string
 	AssetPath   string
@@ -169,6 +171,7 @@ func (k *Kit) pageData(r *http.Request, data any) PageData {
 		BrandHref:   k.cfg.BrandHref,
 		Nav:         k.cfg.Nav,
 		Active:      k.activeNav(r),
+		Sidebar:     k.cfg.Sidebar && len(k.cfg.Nav) > 0,
 		SignOutHref: k.cfg.SignOutHref,
 		AssetPath:   k.cfg.AssetPath,
 		Theme:       k.cfg.Theme,

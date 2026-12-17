@@ -21,6 +21,11 @@ type Config struct {
 	// navbar then carries only the brand and the user menu.
 	Nav []NavItem
 
+	// Sidebar draws Nav as a fixed left sidebar (Tabler's vertical navbar)
+	// instead of a row in the top bar. Below the lg breakpoint the sidebar
+	// folds into a top bar with a menu toggle. Ignored when Nav is empty.
+	Sidebar bool
+
 	// Templates holds the project's page templates, each defining a "content"
 	// block. Patterns selects them (default "*.html"). Every page is parsed onto
 	// its own copy of the kit layout, so two pages may define the same block

@@ -97,6 +97,66 @@ func TestActiveNavMarksTheLongestMatch(t *testing.T) {
 	}
 }
 
+func TestSidebarDrawsNavOnTheLeft(t *testing.T) {
+	nav := []NavItem{
+		{Label: "Dashboard", Href: "/admin", Icon: "home"},
+		{Label: "Keys", Href: "/admin/keys", Icon: "key"},
+	}
+	user := &User{Name: "Ada Lovelace", Email: "ada@example.com"}
+	k := newTestKit(t, Config{Brand: "Panel", Nav: nav, Sidebar: true,
+		CurrentUser: func(*http.Request) *User { return user }})
+	body := get(t, k, "/admin/keys", "keys.html", nil)
+
+	for _, want := range []string{
+		`class="navbar navbar-vertical navbar-expand-lg sticky-top`, // Tabler's sidebar, pinned when folded
+		`id="sidebar-menu"`,
+		`<span class="nav-link-icon"><svg`,                        // icons stay visible
+		`href="/admin/keys" aria-current="page"`,                  // active item
+		`<nav aria-label="Main">`,                                 // a navigation landmark
+		`<div class="navbar-nav flex-row d-lg-none">`,             // user menu in the folded bar
+		`<header class="navbar navbar-expand-md d-none d-lg-flex`, // and in the wide header
+		`<p id="page">keys</p>`,
+	} {
+		if !strings.Contains(body, want) {
+			t.Errorf("sidebar page is missing %q", want)
+		}
+	}
+	if strings.Contains(body, `id="navbar-menu"`) {
+		t.Error("sidebar page still draws the top nav row")
+	}
+	// The user menu sits in the folded top bar and in the wide header.
+	if n := strings.Count(body, "Sign out"); n != 2 {
+		t.Errorf("user menu drawn %d times, want 2", n)
+	}
+}
+
+func TestSidebarWithoutNavKeepsTheTopBar(t *testing.T) {
+	for _, cfg := range []Config{{}, {Sidebar: true}} {
+		body := get(t, newTestKit(t, cfg), "/admin", "dashboard.html", map[string]string{})
+		if strings.Contains(body, "navbar-vertical") || !strings.Contains(body, "sticky-top") {
+			t.Errorf("Sidebar=%v with no nav: want the top bar only", cfg.Sidebar)
+		}
+	}
+	body := get(t, newTestKit(t, Config{Nav: []NavItem{{Label: "Keys", Href: "/admin/keys"}}}), "/admin/keys", "keys.html", nil)
+	if strings.Contains(body, "navbar-vertical") || !strings.Contains(body, `id="navbar-menu"`) {
+		t.Error("default layout should draw the nav in the top bar")
+	}
+}
+
+// The layout must not depend on dict: Config.Funcs may replace it.
+func TestLayoutSurvivesAProjectDict(t *testing.T) {
+	for _, sidebar := range []bool{false, true} {
+		k := newTestKit(t, Config{
+			Nav:     []NavItem{{Label: "Keys", Href: "/admin/keys", Icon: "key"}},
+			Sidebar: sidebar,
+			Funcs:   map[string]any{"dict": func(kv ...string) map[string]string { return nil }},
+		})
+		if body := get(t, k, "/admin/keys", "keys.html", nil); !strings.Contains(body, `aria-current="page"`) {
+			t.Errorf("Sidebar=%v: nav missing with a project dict", sidebar)
+		}
+	}
+}
+
 func TestUserMenuFollowsCurrentUser(t *testing.T) {
 	var user *User
 	k := newTestKit(t, Config{CurrentUser: func(*http.Request) *User { return user }})
